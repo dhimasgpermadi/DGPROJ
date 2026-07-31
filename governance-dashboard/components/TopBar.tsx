@@ -1,6 +1,11 @@
+"use client";
+
 import { Search } from "lucide-react";
+import { useSearch } from "@/lib/search-context";
 
 export default function TopBar() {
+  const { search, setSearch } = useSearch();
+
   return (
     <header className="h-14 border-b border-line flex items-center px-8 gap-4 bg-surface-1">
       <div className="relative max-w-[360px] flex-1">
@@ -11,6 +16,8 @@ export default function TopBar() {
         />
         <input
           placeholder="Search memo number or subject"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
           className="w-full pl-9 pr-3 py-1.5 text-[13px] rounded border border-line bg-surface-0 focus:bg-surface-1 outline-none"
         />
       </div>

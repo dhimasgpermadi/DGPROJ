@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -10,9 +11,10 @@ import {
   BarChart3,
 } from "lucide-react";
 
-const liveModules = [
-  { label: "Dashboard", icon: LayoutDashboard, active: false },
-  { label: "Data Requests", icon: ClipboardList, active: true },
+// Sub-items shown under the "Dashboard" section. Add more entries here
+// as additional dashboards/reports come online.
+const dashboardModules = [
+  { label: "Data Requests", icon: ClipboardList, href: "/", active: true },
 ];
 
 const upcomingModules = [
@@ -34,19 +36,24 @@ export default function Sidebar() {
         <p className="text-[11px] text-white/45 mt-0.5">Registry &amp; Reporting</p>
       </div>
 
+      <div className="px-3 pb-1 flex items-center gap-2 text-white/50 text-[11px] uppercase tracking-wide font-medium">
+        <LayoutDashboard size={14} strokeWidth={1.75} />
+        Dashboard
+      </div>
       <nav className="flex flex-col gap-0.5">
-        {liveModules.map((m) => (
-          <div
+        {dashboardModules.map((m) => (
+          <Link
             key={m.label}
-            className={`flex items-center gap-2.5 rounded px-3 py-2 text-[13px] ${
+            href={m.href}
+            className={`flex items-center gap-2.5 rounded pl-7 pr-3 py-2 text-[13px] ${
               m.active
                 ? "bg-teal-600 text-white font-medium"
-                : "text-white/70 hover:bg-white/5 cursor-pointer"
+                : "text-white/70 hover:bg-white/5"
             }`}
           >
-            <m.icon size={16} strokeWidth={1.75} />
+            <m.icon size={15} strokeWidth={1.75} />
             {m.label}
-          </div>
+          </Link>
         ))}
       </nav>
 

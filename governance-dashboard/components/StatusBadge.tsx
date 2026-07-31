@@ -1,6 +1,6 @@
 import { RequestStatus } from "@/lib/types";
 
-const STATUS_STYLE: Record<RequestStatus, { label: string; className: string }> = {
+export const STATUS_STYLE: Record<RequestStatus, { label: string; className: string }> = {
   received: { label: "Received", className: "bg-surface-2 text-ink-700" },
   disposed: { label: "Disposed", className: "bg-teal-100 text-teal-700" },
   in_progress: { label: "In progress", className: "bg-amber-100 text-amber-600" },

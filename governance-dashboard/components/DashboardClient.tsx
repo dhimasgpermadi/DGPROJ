@@ -1,16 +1,51 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { DataRequest, DataRequestsResponse, RequestStatus } from "@/lib/types";
+import { useSearch } from "@/lib/search-context";
+import { isOverdue, slaStatus } from "@/lib/sla";
 import KpiCard from "./KpiCard";
 import TrendChart from "./TrendChart";
 import CategoryChart from "./CategoryChart";
-import RequestsTable from "./RequestsTable";
+import PicWorkloadChart from "./PicWorkloadChart";
+import RequestsTable, { SortKey, SortState } from "./RequestsTable";
 import RequestDetailPanel from "./RequestDetailPanel";
 import Pagination from "./Pagination";
+import { STATUS_STYLE } from "./StatusBadge";
 
-const PAGE_SIZE = 50;
+type SortValue = string | number | null;
+
+function sortAccessor(r: DataRequest, key: SortKey): SortValue {
+  switch (key) {
+    case "memoNumber":
+      return r.memoNumber;
+    case "subject":
+      return r.subject;
+    case "sender":
+      return r.sender;
+    case "requestDate":
+      return r.requestDate;
+    case "picTeknis":
+      return r.picTeknis.join(", ") || null;
+    case "picLiaison":
+      return r.picLiaison;
+    case "sla":
+      return slaStatus(r).daysRemaining;
+    case "status":
+      return STATUS_STYLE[r.status].label;
+  }
+}
+
+function compareValues(a: SortValue, b: SortValue): number {
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b));
+}
+
+const PAGE_SIZE = 10;
 
 function timeAgo(iso: string): string {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -22,9 +57,11 @@ function timeAgo(iso: string): string {
 
 export default function DashboardClient({ initial }: { initial: DataRequestsResponse }) {
   const [data, setData] = useState(initial);
-  const [search, setSearch] = useState("");
+  const { search } = useSearch();
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [overdueOnly, setOverdueOnly] = useState(false);
+  const [sort, setSort] = useState<SortState | null>(null);
   const [selected, setSelected] = useState<DataRequest | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [page, setPage] = useState(1);
@@ -40,25 +77,43 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
     return data.requests.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (categoryFilter !== "all" && r.category !== categoryFilter) return false;
+      if (overdueOnly && !isOverdue(r)) return false;
       if (q) {
         const hay = `${r.memoNumber} ${r.subject ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [data.requests, search, statusFilter, categoryFilter]);
+  }, [data.requests, search, statusFilter, categoryFilter, overdueOnly]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const sorted = useMemo(() => {
+    if (!sort) return filtered;
+    const factor = sort.dir === "asc" ? 1 : -1;
+    return [...filtered].sort(
+      (a, b) => compareValues(sortAccessor(a, sort.key), sortAccessor(b, sort.key)) * factor
+    );
+  }, [filtered, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginated = useMemo(
-    () => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
-    [filtered, currentPage]
+    () => sorted.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [sorted, currentPage]
   );
 
-  function updateSearch(v: string) {
-    setSearch(v);
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  function toggleSort(key: SortKey) {
+    setSort((prev) => {
+      if (!prev || prev.key !== key) return { key, dir: "asc" };
+      if (prev.dir === "asc") return { key, dir: "desc" };
+      return null;
+    });
     setPage(1);
   }
+
   function updateStatusFilter(v: RequestStatus | "all") {
     setStatusFilter(v);
     setPage(1);
@@ -67,16 +122,24 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
     setCategoryFilter(v);
     setPage(1);
   }
+  function toggleOverdueOnly() {
+    setOverdueOnly((v) => !v);
+    setPage(1);
+  }
 
   const kpis = useMemo(() => {
-    const counts: Record<RequestStatus, number> = {
+    const counts: Record<RequestStatus, number> & { overdue: number } = {
       received: 0,
       disposed: 0,
       in_progress: 0,
       done: 0,
       on_hold: 0,
+      overdue: 0,
     };
-    for (const r of data.requests) counts[r.status]++;
+    for (const r of data.requests) {
+      counts[r.status]++;
+      if (isOverdue(r)) counts.overdue++;
+    }
     return counts;
   }, [data.requests]);
 
@@ -112,26 +175,28 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
         </button>
       </div>
 
-      <div className="grid grid-cols-5 gap-3 mb-5">
-        <KpiCard label="Total requests" value={data.requests.length} />
-        <KpiCard label="In progress" value={kpis.in_progress} />
-        <KpiCard label="On hold" value={kpis.on_hold} />
-        <KpiCard label="Disposed" value={kpis.disposed} />
-        <KpiCard label="Done" value={kpis.done} />
+      <div className="grid grid-cols-6 gap-3 mb-5">
+        <KpiCard label="Total requests" value={data.requests.length} tone="neutral" />
+        <KpiCard label="In progress" value={kpis.in_progress} tone="amber" />
+        <KpiCard label="On hold" value={kpis.on_hold} tone="brick" />
+        <KpiCard label="Disposed" value={kpis.disposed} tone="teal" />
+        <KpiCard label="Done" value={kpis.done} tone="green" />
+        <KpiCard
+          label="Overdue"
+          value={kpis.overdue}
+          tone="brick"
+          onClick={toggleOverdueOnly}
+          active={overdueOnly}
+        />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-5">
+      <div className="grid grid-cols-3 gap-3 mb-5">
         <TrendChart requests={data.requests} />
         <CategoryChart requests={data.requests} />
+        <PicWorkloadChart requests={data.requests} />
       </div>
 
       <div className="flex items-center gap-2.5 mb-3">
-        <input
-          placeholder="Search memo number or subject"
-          value={search}
-          onChange={(e) => updateSearch(e.target.value)}
-          className="flex-1 max-w-[280px] text-[13px] px-3 py-1.5 rounded border border-line bg-surface-1 outline-none focus:border-teal-500"
-        />
         <select
           value={statusFilter}
           onChange={(e) => updateStatusFilter(e.target.value as RequestStatus | "all")}
@@ -158,11 +223,17 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
         </select>
         <span className="ml-auto text-[12.5px] text-ink-500">
           Showing {paginated.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}
-          –{(currentPage - 1) * PAGE_SIZE + paginated.length} of {filtered.length}
+          –{(currentPage - 1) * PAGE_SIZE + paginated.length} of {sorted.length}
         </span>
       </div>
 
-      <RequestsTable requests={paginated} onSelect={setSelected} selectedId={selected?.id} />
+      <RequestsTable
+        requests={paginated}
+        onSelect={setSelected}
+        selectedId={selected?.id}
+        sort={sort}
+        onSort={toggleSort}
+      />
 
       <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
 

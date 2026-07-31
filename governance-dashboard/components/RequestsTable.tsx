@@ -1,17 +1,8 @@
+import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { DataRequest } from "@/lib/types";
 import { categoryColor } from "@/lib/category-colors";
+import { slaStatus } from "@/lib/sla";
 import StatusBadge from "./StatusBadge";
-
-function slaLabel(r: DataRequest): { text: string; tone: "ok" | "warn" | "over" | "none" } {
-  if (r.status === "done") return { text: "—", tone: "none" };
-  if (!r.memoDeadline) return { text: "—", tone: "none" };
-  const days = Math.ceil(
-    (new Date(r.memoDeadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-  );
-  if (days < 0) return { text: `${Math.abs(days)}d over`, tone: "over" };
-  if (days <= 2) return { text: `${days}d left`, tone: "warn" };
-  return { text: `${days}d left`, tone: "ok" };
-}
 
 const SLA_CLASS: Record<string, string> = {
   ok: "bg-[#E4EEE7] text-[#3F6B4C]",
@@ -20,14 +11,53 @@ const SLA_CLASS: Record<string, string> = {
   none: "text-ink-500",
 };
 
+export type SortKey =
+  | "memoNumber"
+  | "subject"
+  | "sender"
+  | "requestDate"
+  | "picTeknis"
+  | "picLiaison"
+  | "sla"
+  | "status";
+
+export interface SortState {
+  key: SortKey;
+  dir: "asc" | "desc";
+}
+
+const COLUMNS: { key: SortKey; label: string; width: string; thClass: string }[] = [
+  { key: "memoNumber", label: "Memo no.", width: "w-[12%]", thClass: "pl-4 pr-2" },
+  { key: "subject", label: "Subject", width: "w-[22%]", thClass: "px-2" },
+  { key: "sender", label: "Sender", width: "w-[10%]", thClass: "px-2" },
+  { key: "requestDate", label: "Request date", width: "w-[9%]", thClass: "px-2" },
+  { key: "picTeknis", label: "PIC teknis", width: "w-[11%]", thClass: "px-2" },
+  { key: "picLiaison", label: "PIC Liaison", width: "w-[10%]", thClass: "px-2" },
+  { key: "sla", label: "SLA", width: "w-[11%]", thClass: "px-2" },
+  { key: "status", label: "Status", width: "w-[15%]", thClass: "pl-2 pr-4" },
+];
+
+function SortIcon({ active, dir }: { active: boolean; dir?: "asc" | "desc" }) {
+  if (!active) return <ArrowUpDown size={12} strokeWidth={1.75} className="opacity-30" />;
+  return dir === "asc" ? (
+    <ArrowUp size={12} strokeWidth={2} />
+  ) : (
+    <ArrowDown size={12} strokeWidth={2} />
+  );
+}
+
 export default function RequestsTable({
   requests,
   onSelect,
   selectedId,
+  sort,
+  onSort,
 }: {
   requests: DataRequest[];
   onSelect: (r: DataRequest) => void;
   selectedId?: string;
+  sort: SortState | null;
+  onSort: (key: SortKey) => void;
 }) {
   if (requests.length === 0) {
     return (
@@ -42,32 +72,62 @@ export default function RequestsTable({
       <table className="w-full text-[13px] border-collapse" style={{ tableLayout: "fixed" }}>
         <thead>
           <tr className="border-b border-line text-left text-ink-500">
-            <th className="font-medium py-2.5 pl-4 pr-2 w-[15%]">Memo no.</th>
-            <th className="font-medium py-2.5 px-2 w-[30%]">Subject</th>
-            <th className="font-medium py-2.5 px-2 w-[13%]">Sender</th>
-            <th className="font-medium py-2.5 px-2 w-[14%]">PIC teknis</th>
-            <th className="font-medium py-2.5 px-2 w-[13%]">SLA</th>
-            <th className="font-medium py-2.5 pl-2 pr-4 w-[15%]">Status</th>
+            {COLUMNS.map((col) => (
+              <th key={col.key} className={`font-medium py-2.5 ${col.thClass} ${col.width}`}>
+                <button
+                  type="button"
+                  onClick={() => onSort(col.key)}
+                  className="flex items-center gap-1 hover:text-ink-900"
+                >
+                  {col.label}
+                  <SortIcon active={sort?.key === col.key} dir={sort?.dir} />
+                </button>
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
           {requests.map((r) => {
-            const sla = slaLabel(r);
+            const sla = slaStatus(r);
             const active = r.id === selectedId;
             return (
               <tr
                 key={r.id}
                 onClick={() => onSelect(r)}
-                className={`border-b border-line last:border-0 cursor-pointer ${
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelect(r);
+                  }
+                }}
+                tabIndex={0}
+                role="button"
+                aria-label={`View details for ${r.memoNumber}`}
+                className={`border-b border-line last:border-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 ${
                   active ? "bg-teal-100/50" : "hover:bg-surface-0"
                 }`}
                 style={{ borderLeft: `3px solid ${categoryColor(r.category)}` }}
               >
-                <td className="py-2.5 pl-4 pr-2 tabular whitespace-nowrap">{r.memoNumber}</td>
-                <td className="py-2.5 px-2 truncate max-w-0">{r.subject}</td>
-                <td className="py-2.5 px-2 text-ink-500 whitespace-nowrap">{r.sender ?? "—"}</td>
-                <td className="py-2.5 px-2 text-ink-500 truncate max-w-0">
+                <td className="py-2.5 pl-4 pr-2 tabular truncate max-w-0" title={r.memoNumber}>
+                  {r.memoNumber}
+                </td>
+                <td className="py-2.5 px-2 truncate max-w-0" title={r.subject ?? undefined}>
+                  {r.subject}
+                </td>
+                <td className="py-2.5 px-2 text-ink-500 truncate max-w-0" title={r.sender ?? undefined}>
+                  {r.sender ?? "—"}
+                </td>
+                <td className="py-2.5 px-2 text-ink-500 tabular whitespace-nowrap">
+                  {r.requestDate ?? "—"}
+                </td>
+                <td
+                  className="py-2.5 px-2 text-ink-500 truncate max-w-0"
+                  title={r.picTeknis.join(", ") || undefined}
+                >
                   {r.picTeknis.join(", ") || "—"}
+                </td>
+                <td className="py-2.5 px-2 text-ink-500 truncate max-w-0" title={r.picLiaison ?? undefined}>
+                  {r.picLiaison ?? "—"}
                 </td>
                 <td className="py-2.5 px-2">
                   <span className={`text-[11px] rounded px-2 py-0.5 whitespace-nowrap ${SLA_CLASS[sla.tone]}`}>

@@ -3,6 +3,7 @@ import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
+import { SearchProvider } from "@/lib/search-context";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
@@ -37,15 +38,17 @@ export default function RootLayout({
       <body
         className={`${display.variable} ${sans.variable} ${mono.variable} font-sans bg-surface-0 text-ink-900`}
       >
-        <div className="flex min-h-screen">
-          <Sidebar />
-          <div className="flex-1 flex flex-col min-w-0">
-            <TopBar />
-            <main className="flex-1 px-8 py-6 max-w-[1400px] w-full mx-auto">
-              {children}
-            </main>
+        <SearchProvider>
+          <div className="flex min-h-screen">
+            <Sidebar />
+            <div className="flex-1 flex flex-col min-w-0">
+              <TopBar />
+              <main className="flex-1 px-8 py-6 max-w-[1400px] w-full mx-auto">
+                {children}
+              </main>
+            </div>
           </div>
-        </div>
+        </SearchProvider>
       </body>
     </html>
   );
