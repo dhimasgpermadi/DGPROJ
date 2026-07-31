@@ -8,6 +8,9 @@ import TrendChart from "./TrendChart";
 import CategoryChart from "./CategoryChart";
 import RequestsTable from "./RequestsTable";
 import RequestDetailPanel from "./RequestDetailPanel";
+import Pagination from "./Pagination";
+
+const PAGE_SIZE = 50;
 
 function timeAgo(iso: string): string {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -24,6 +27,7 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selected, setSelected] = useState<DataRequest | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [page, setPage] = useState(1);
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -44,6 +48,26 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
     });
   }, [data.requests, search, statusFilter, categoryFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = useMemo(
+    () => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [filtered, currentPage]
+  );
+
+  function updateSearch(v: string) {
+    setSearch(v);
+    setPage(1);
+  }
+  function updateStatusFilter(v: RequestStatus | "all") {
+    setStatusFilter(v);
+    setPage(1);
+  }
+  function updateCategoryFilter(v: string) {
+    setCategoryFilter(v);
+    setPage(1);
+  }
+
   const kpis = useMemo(() => {
     const counts: Record<RequestStatus, number> = {
       received: 0,
@@ -62,6 +86,7 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
       const res = await fetch("/api/data-requests", { cache: "no-store" });
       const json: DataRequestsResponse = await res.json();
       setData(json);
+      setPage(1);
     } finally {
       setRefreshing(false);
     }
@@ -104,12 +129,12 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
         <input
           placeholder="Search memo number or subject"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => updateSearch(e.target.value)}
           className="flex-1 max-w-[280px] text-[13px] px-3 py-1.5 rounded border border-line bg-surface-1 outline-none focus:border-teal-500"
         />
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as RequestStatus | "all")}
+          onChange={(e) => updateStatusFilter(e.target.value as RequestStatus | "all")}
           className="text-[13px] px-2.5 py-1.5 rounded border border-line bg-surface-1"
         >
           <option value="all">All status</option>
@@ -121,7 +146,7 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
         </select>
         <select
           value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
+          onChange={(e) => updateCategoryFilter(e.target.value)}
           className="text-[13px] px-2.5 py-1.5 rounded border border-line bg-surface-1"
         >
           <option value="all">All categories</option>
@@ -132,11 +157,14 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
           ))}
         </select>
         <span className="ml-auto text-[12.5px] text-ink-500">
-          {filtered.length} of {data.requests.length}
+          Showing {paginated.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}
+          –{(currentPage - 1) * PAGE_SIZE + paginated.length} of {filtered.length}
         </span>
       </div>
 
-      <RequestsTable requests={filtered} onSelect={setSelected} selectedId={selected?.id} />
+      <RequestsTable requests={paginated} onSelect={setSelected} selectedId={selected?.id} />
+
+      <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
 
       <RequestDetailPanel request={selected} onClose={() => setSelected(null)} />
     </div>
