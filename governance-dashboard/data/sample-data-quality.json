@@ -1,0 +1,23 @@
+{
+  "igi": [
+    { "code": "905", "name": "JATENG DAN DIY", "igiScore": 10.38, "duplicationScore": 3.85, "pkbuCompletenessScore": 1.75, "activeCompletenessScore": 5.65, "inactiveCompletenessScore": -0.86, "totalScore": 10.38, "processedDate": "2026-08-02" },
+    { "code": "910", "name": "BANTEN", "igiScore": 9.24, "duplicationScore": 0.63, "pkbuCompletenessScore": 0.96, "activeCompletenessScore": 6.64, "inactiveCompletenessScore": 1.0, "totalScore": 9.24, "processedDate": "2026-08-02" },
+    { "code": "904", "name": "JAWA BARAT", "igiScore": 9.17, "duplicationScore": 4.26, "pkbuCompletenessScore": 1.78, "activeCompletenessScore": 5.39, "inactiveCompletenessScore": -2.26, "totalScore": 9.17, "processedDate": "2026-08-02" },
+    { "code": "903", "name": "DKI JAKARTA", "igiScore": 5.97, "duplicationScore": 0.78, "pkbuCompletenessScore": 0.11, "activeCompletenessScore": 5.06, "inactiveCompletenessScore": 0.02, "totalScore": 5.97, "processedDate": "2026-08-02" },
+    { "code": "901", "name": "SUMBAGUT", "igiScore": 2.5, "duplicationScore": 0.67, "pkbuCompletenessScore": 0.36, "activeCompletenessScore": 1.58, "inactiveCompletenessScore": -0.1, "totalScore": 2.5, "processedDate": "2026-08-02" }
+  ],
+  "igiTotal": { "code": "TOTAL NASIONAL", "name": "", "igiScore": null, "duplicationScore": null, "pkbuCompletenessScore": null, "activeCompletenessScore": null, "inactiveCompletenessScore": null, "totalScore": null, "processedDate": null },
+  "tkBaru": [
+    { "code": "905", "name": "JATENG DAN DIY", "totalWorkers": 144138, "invalidPct": 0.0219, "deltaVsLastMonth": 0.01763, "processedDate": "2026-01-28" },
+    { "code": "906", "name": "JATIM", "totalWorkers": 130634, "invalidPct": 0.022, "deltaVsLastMonth": 0.01571, "processedDate": "2026-01-28" },
+    { "code": "903", "name": "DKI JAKARTA", "totalWorkers": 205626, "invalidPct": 0.0323, "deltaVsLastMonth": 0.0142, "processedDate": "2026-01-28" }
+  ],
+  "tkBaruTotal": { "code": "TOTAL NASIONAL", "name": "", "totalWorkers": 1091843, "invalidPct": 0.0281, "deltaVsLastMonth": null, "processedDate": null },
+  "tkAktif": [
+    { "code": "909", "name": "SUMBARRIAU", "totalWorkers": 2280898, "invalidPct": 0.0032, "deltaVsLastMonth": null, "processedDate": "2026-03-04" },
+    { "code": "905", "name": "JATENG DAN DIY", "totalWorkers": 4617183, "invalidPct": 0.0032, "deltaVsLastMonth": -0.00144, "processedDate": "2026-03-04" },
+    { "code": "903", "name": "DKI JAKARTA", "totalWorkers": 7031169, "invalidPct": 0.0079, "deltaVsLastMonth": -0.00313, "processedDate": "2026-03-04" }
+  ],
+  "tkAktifTotal": { "code": "TOTAL NASIONAL", "name": "", "totalWorkers": 40576195, "invalidPct": 0.0057, "deltaVsLastMonth": null, "processedDate": null },
+  "processedDate": "2026-08-02"
+}

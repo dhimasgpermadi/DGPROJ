@@ -3,6 +3,7 @@ import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import TopBar from "@/components/TopBar";
+import Footer from "@/components/Footer";
 import { SearchProvider } from "@/lib/search-context";
 
 const display = Space_Grotesk({
@@ -46,6 +47,7 @@ export default function RootLayout({
               <main className="flex-1 px-8 py-6 max-w-[1400px] w-full mx-auto">
                 {children}
               </main>
+              <Footer />
             </div>
           </div>
         </SearchProvider>

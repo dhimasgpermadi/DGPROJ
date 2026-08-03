@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } from "recharts";
 import { DataRequest } from "@/lib/types";
 import { categoryColor } from "@/lib/category-colors";
 
@@ -21,7 +21,7 @@ export default function CategoryChart({ requests }: { requests: DataRequest[] })
     <div className="bg-surface-1 border border-line rounded-lg p-4">
       <p className="text-[13px] font-medium text-ink-700 mb-3">By category</p>
       <ResponsiveContainer width="100%" height={170}>
-        <BarChart data={data} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 20, right: 8, left: -20, bottom: 0 }}>
           <XAxis dataKey="category" tick={{ fontSize: 11, fill: "#6B7480" }} axisLine={false} tickLine={false} />
           <YAxis tick={{ fontSize: 11, fill: "#6B7480" }} axisLine={false} tickLine={false} allowDecimals={false} />
           <Tooltip
@@ -32,6 +32,7 @@ export default function CategoryChart({ requests }: { requests: DataRequest[] })
             {data.map((d) => (
               <Cell key={d.category} fill={categoryColor(d.category)} />
             ))}
+            <LabelList dataKey="count" position="top" style={{ fontSize: 11, fill: "#3A4450" }} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

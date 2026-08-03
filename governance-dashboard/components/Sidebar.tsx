@@ -1,4 +1,8 @@
+"use client";
+
 import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -14,11 +18,11 @@ import {
 // Sub-items shown under the "Dashboard" section. Add more entries here
 // as additional dashboards/reports come online.
 const dashboardModules = [
-  { label: "Data Requests", icon: ClipboardList, href: "/", active: true },
+  { label: "Data Requests", icon: ClipboardList, href: "/" },
+  { label: "Data Quality", icon: BarChart3, href: "/data-quality" },
 ];
 
 const upcomingModules = [
-  { label: "Data Quality", icon: BarChart3 },
   { label: "Data Catalog", icon: Database },
   { label: "Business Glossary", icon: BookOpen },
   { label: "Data Privacy", icon: ShieldCheck },
@@ -27,9 +31,18 @@ const upcomingModules = [
 ];
 
 export default function Sidebar() {
+  const pathname = usePathname();
+
   return (
     <aside className="w-[220px] shrink-0 bg-ink-900 text-white/90 flex flex-col py-5 px-3">
       <div className="px-2 pb-5">
+        <Image
+          src="/logo-bpjstk-white.png"
+          alt="BPJSTK"
+          width={140}
+          height={32}
+          className="h-8 w-auto mb-3 mx-auto"
+        />
         <p className="font-display font-medium text-[15px] leading-tight">
           Data Governance
         </p>
@@ -41,20 +54,23 @@ export default function Sidebar() {
         Dashboard
       </div>
       <nav className="flex flex-col gap-0.5">
-        {dashboardModules.map((m) => (
-          <Link
-            key={m.label}
-            href={m.href}
-            className={`flex items-center gap-2.5 rounded pl-7 pr-3 py-2 text-[13px] ${
-              m.active
-                ? "bg-teal-600 text-white font-medium"
-                : "text-white/70 hover:bg-white/5"
-            }`}
-          >
-            <m.icon size={15} strokeWidth={1.75} />
-            {m.label}
-          </Link>
-        ))}
+        {dashboardModules.map((m) => {
+          const active = pathname === m.href;
+          return (
+            <Link
+              key={m.label}
+              href={m.href}
+              className={`flex items-center gap-2.5 rounded pl-7 pr-3 py-2 text-[13px] ${
+                active
+                  ? "bg-teal-600 text-white font-medium"
+                  : "text-white/70 hover:bg-white/5"
+              }`}
+            >
+              <m.icon size={15} strokeWidth={1.75} />
+              {m.label}
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="h-px bg-white/10 my-3 mx-1" />

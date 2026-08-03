@@ -38,3 +38,36 @@ export interface DataRequestsResponse {
   source: "sheets" | "sample";
   syncedAt: string;
 }
+
+export interface RegionQuality {
+  code: string;
+  name: string;
+  igiScore: number | null;
+  duplicationScore: number | null;
+  pkbuCompletenessScore: number | null;
+  activeCompletenessScore: number | null;
+  inactiveCompletenessScore: number | null;
+  totalScore: number | null;
+  processedDate: string | null;
+}
+
+export interface NikValidity {
+  code: string;
+  name: string;
+  totalWorkers: number | null;
+  invalidPct: number | null; // fraction, e.g. 0.0219 = 2.19%
+  deltaVsLastMonth: number | null; // signed fraction, null if not reported
+  processedDate: string | null;
+}
+
+export interface DataQualityResponse {
+  igi: RegionQuality[];
+  igiTotal: RegionQuality | null;
+  tkBaru: NikValidity[];
+  tkBaruTotal: NikValidity | null;
+  tkAktif: NikValidity[];
+  tkAktifTotal: NikValidity | null;
+  processedDate: string | null;
+  source: "sheets" | "sample";
+  syncedAt: string;
+}
