@@ -1,6 +1,9 @@
 import { fetchSheetValues } from "@/lib/google-sheets";
 import { parseDataRequestRows } from "@/lib/parse-data-requests";
 import { DataRequestsResponse } from "@/lib/types";
+import { isOverdue } from "@/lib/sla";
+import { recordRequestsSnapshot } from "@/lib/history-snapshot";
+import { requestsMetricsFrom } from "@/lib/home-insights";
 import sampleData from "@/data/sample-data.json";
 
 // Rows are appended to the sheet as new requests come in, so the last row is
@@ -13,6 +16,9 @@ export async function getDataRequests(): Promise<DataRequestsResponse> {
   try {
     const rawRows = await fetchSheetValues();
     const requests = parseDataRequestRows(rawRows);
+
+    recordRequestsSnapshot(requestsMetricsFrom(requests, requests.filter(isOverdue).length));
+
     return {
       requests: newestFirst(requests),
       source: "sheets",

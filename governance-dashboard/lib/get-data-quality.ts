@@ -1,6 +1,7 @@
 import { fetchSheetRanges } from "@/lib/google-sheets";
 import { parseIgiTable, parseNikTable } from "@/lib/parse-data-quality";
 import { DataQualityResponse } from "@/lib/types";
+import { recordQualitySnapshot } from "@/lib/history-snapshot";
 import sampleData from "@/data/sample-data-quality.json";
 
 // Fixed cell ranges within the "IGI 2026" tab. The tab is hand-maintained and
@@ -29,6 +30,22 @@ export async function getDataQuality(): Promise<DataQualityResponse> {
     const igi = parseIgiTable(igiRows);
     const tkBaru = parseNikTable(tkBaruRows);
     const tkAktif = parseNikTable(tkAktifRows);
+
+    const scored = igi.data.filter((r) => r.igiScore !== null);
+    if (scored.length > 0) {
+      recordQualitySnapshot({
+        avgIgi: scored.reduce((sum, r) => sum + (r.igiScore ?? 0), 0) / scored.length,
+        regions: igi.data.map((r) => ({
+          code: r.code,
+          name: r.name,
+          igiScore: r.igiScore,
+          duplicationScore: r.duplicationScore,
+          pkbuCompletenessScore: r.pkbuCompletenessScore,
+          activeCompletenessScore: r.activeCompletenessScore,
+          inactiveCompletenessScore: r.inactiveCompletenessScore,
+        })),
+      });
+    }
 
     return {
       igi: igi.data,

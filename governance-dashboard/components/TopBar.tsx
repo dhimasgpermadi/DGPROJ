@@ -1,18 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Search, User, LogOut, ChevronDown } from "lucide-react";
+import { Search, User, LogOut, ChevronDown, Bell } from "lucide-react";
 import { useSearch } from "@/lib/search-context";
+import { CURRENT_USER } from "@/lib/current-user";
 
 export default function TopBar() {
   const { search, setSearch } = useSearch();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuOpen(false);
+      }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -35,13 +41,32 @@ export default function TopBar() {
         />
       </div>
 
-      <div className="ml-auto relative" ref={menuRef}>
+      <div className="ml-auto relative" ref={notifRef}>
+        <button
+          onClick={() => setNotifOpen((v) => !v)}
+          className="relative flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface-0"
+        >
+          <Bell size={16} strokeWidth={1.75} className="text-ink-500" />
+          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brick-500" />
+        </button>
+
+        {notifOpen && (
+          <div className="absolute right-0 top-full mt-2 w-64 rounded-lg border border-line bg-surface-1 shadow-lg p-4 z-20">
+            <p className="text-[13px] font-medium text-ink-900 mb-1">Notifications</p>
+            <p className="text-[12.5px] text-ink-500">
+              No new notifications yet — this feature is coming soon.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div className="relative" ref={menuRef}>
         <button
           onClick={() => setMenuOpen((v) => !v)}
           className="flex items-center gap-1.5 rounded-full py-0.5 pl-0.5 pr-1.5 hover:bg-surface-0"
         >
           <div className="w-8 h-8 rounded-full bg-teal-100 text-teal-700 text-[12px] font-medium flex items-center justify-center">
-            DG
+            {CURRENT_USER.initials}
           </div>
           <ChevronDown size={14} strokeWidth={1.75} className="text-ink-500" />
         </button>
@@ -50,13 +75,11 @@ export default function TopBar() {
           <div className="absolute right-0 top-full mt-2 w-52 rounded-lg border border-line bg-surface-1 shadow-lg py-1 z-20">
             <div className="px-3 py-2.5 flex items-center gap-2.5 border-b border-line">
               <div className="w-8 h-8 rounded-full bg-teal-100 text-teal-700 text-[12px] font-medium flex items-center justify-center shrink-0">
-                DG
+                {CURRENT_USER.initials}
               </div>
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-ink-900 truncate">
-                  Dhimas Gilang
-                </p>
-                <p className="text-[11px] text-ink-500 truncate">dimbodim@gmail.com</p>
+                <p className="text-[13px] font-medium text-ink-900 truncate">{CURRENT_USER.name}</p>
+                <p className="text-[11px] text-ink-500 truncate">{CURRENT_USER.email}</p>
               </div>
             </div>
 

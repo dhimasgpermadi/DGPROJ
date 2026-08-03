@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
+  Home,
   LayoutDashboard,
   ClipboardList,
   Database,
@@ -15,10 +16,12 @@ import {
   BarChart3,
 } from "lucide-react";
 
+const homeModule = { label: "Home", icon: Home, href: "/" };
+
 // Sub-items shown under the "Dashboard" section. Add more entries here
 // as additional dashboards/reports come online.
 const dashboardModules = [
-  { label: "Data Requests", icon: ClipboardList, href: "/" },
+  { label: "Data Requests", icon: ClipboardList, href: "/data-requests" },
   { label: "Data Quality", icon: BarChart3, href: "/data-quality" },
 ];
 
@@ -48,6 +51,20 @@ export default function Sidebar() {
         </p>
         <p className="text-[11px] text-white/45 mt-0.5">Registry &amp; Reporting</p>
       </div>
+
+      <nav className="flex flex-col gap-0.5 mb-3">
+        <Link
+          href={homeModule.href}
+          className={`flex items-center gap-2.5 rounded px-3 py-2 text-[13px] ${
+            pathname === homeModule.href
+              ? "bg-teal-600 text-white font-medium"
+              : "text-white/70 hover:bg-white/5"
+          }`}
+        >
+          <homeModule.icon size={15} strokeWidth={1.75} />
+          {homeModule.label}
+        </Link>
+      </nav>
 
       <div className="px-3 pb-1 flex items-center gap-2 text-white/50 text-[11px] uppercase tracking-wide font-medium">
         <LayoutDashboard size={14} strokeWidth={1.75} />

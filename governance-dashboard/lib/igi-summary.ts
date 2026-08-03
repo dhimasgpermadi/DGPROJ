@@ -7,7 +7,7 @@ export type IgiMetricKey =
   | "inactiveCompletenessScore";
 
 // Official terminology per SCORING_METHOD.md — must not be translated.
-const METRIC_LABEL: Record<IgiMetricKey, string> = {
+export const METRIC_LABEL: Record<IgiMetricKey, string> = {
   duplicationScore: "Duplicate Score",
   pkbuCompletenessScore: "PK/BU Score",
   activeCompletenessScore: "TK Aktif Score",
