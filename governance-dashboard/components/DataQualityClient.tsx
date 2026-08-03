@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import { RefreshCw, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { DataQualityResponse, NikValidity, RegionQuality } from "@/lib/types";
+import { buildIgiExecutiveSummary } from "@/lib/igi-summary";
 import KpiCard from "./KpiCard";
 import IgiChart from "./IgiChart";
+import ExecutiveSummary from "./ExecutiveSummary";
 
 function timeAgo(iso: string): string {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -233,6 +235,8 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
     [data.igi]
   );
 
+  const executiveSummary = useMemo(() => buildIgiExecutiveSummary(data.igi), [data.igi]);
+
   async function refresh() {
     setRefreshing(true);
     try {
@@ -264,6 +268,8 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
           Refresh
         </button>
       </div>
+
+      <ExecutiveSummary summary={executiveSummary} />
 
       <div className="grid grid-cols-4 gap-3 mb-5">
         <KpiCard label="National avg. IGI score" value={fmtScore(avgIgi)} tone="neutral" />

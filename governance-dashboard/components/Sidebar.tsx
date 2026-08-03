@@ -44,7 +44,7 @@ export default function Sidebar() {
           className="h-8 w-auto mb-3 mx-auto"
         />
         <p className="font-display font-medium text-[15px] leading-tight">
-          Data Governance
+          Data Governance Portal
         </p>
         <p className="text-[11px] text-white/45 mt-0.5">Registry &amp; Reporting</p>
       </div>
