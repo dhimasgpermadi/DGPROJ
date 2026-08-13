@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Search, User, LogOut, ChevronDown, Bell } from "lucide-react";
+import { Search, User, LogOut, ChevronDown, Bell, Menu } from "lucide-react";
 import { useSearch } from "@/lib/search-context";
+import { useSidebar } from "@/lib/sidebar-context";
 import { CURRENT_USER } from "@/lib/current-user";
 
 export default function TopBar() {
   const { search, setSearch } = useSearch();
+  const { toggle: toggleSidebar } = useSidebar();
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -26,8 +28,16 @@ export default function TopBar() {
   }, []);
 
   return (
-    <header className="h-14 border-b border-line flex items-center px-8 gap-4 bg-surface-1">
-      <div className="relative max-w-[360px] flex-1">
+    <header className="h-14 border-b border-line flex items-center px-4 sm:px-6 lg:px-8 gap-2 sm:gap-4 bg-surface-1">
+      <button
+        onClick={toggleSidebar}
+        className="lg:hidden shrink-0 flex items-center justify-center w-8 h-8 rounded hover:bg-surface-0"
+        aria-label="Open menu"
+      >
+        <Menu size={18} strokeWidth={1.75} className="text-ink-700" />
+      </button>
+
+      <div className="relative min-w-0 flex-1 sm:max-w-[360px]">
         <Search
           size={15}
           strokeWidth={1.75}

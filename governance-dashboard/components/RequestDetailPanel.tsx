@@ -27,7 +27,7 @@ export default function RequestDetailPanel({
   return (
     <>
       <div className="fixed inset-0 bg-ink-900/20 z-40" onClick={onClose} />
-      <aside className="fixed top-0 right-0 h-full w-[420px] bg-surface-1 border-l border-line z-50 overflow-y-auto shadow-xl">
+      <aside className="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-surface-1 border-l border-line z-50 overflow-y-auto shadow-xl">
         <div
           className="h-1"
           style={{ backgroundColor: categoryColor(r.category) }}

@@ -68,8 +68,8 @@ export default function RequestsTable({
   }
 
   return (
-    <div className="border border-line rounded-lg bg-surface-1 overflow-hidden">
-      <table className="w-full text-[13px] border-collapse" style={{ tableLayout: "fixed" }}>
+    <div className="border border-line rounded-lg bg-surface-1 overflow-x-auto">
+      <table className="w-full min-w-[760px] text-[13px] border-collapse" style={{ tableLayout: "fixed" }}>
         <thead>
           <tr className="border-b border-line text-left text-ink-500">
             {COLUMNS.map((col) => (

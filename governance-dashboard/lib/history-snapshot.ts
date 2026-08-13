@@ -13,6 +13,7 @@ export interface RequestsMetrics {
   disposed: number;
   done: number;
   overdue: number;
+  slaPct: number | null; // % of SLA-trackable requests currently not overdue
 }
 
 export interface RegionSnapshot {

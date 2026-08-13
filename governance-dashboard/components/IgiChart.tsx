@@ -18,7 +18,8 @@ export default function IgiChart({ regions }: { regions: RegionQuality[] }) {
   return (
     <div className="bg-surface-1 border border-line rounded-lg p-4">
       <p className="text-[13px] font-medium text-ink-700 mb-3">IGI score by region</p>
-      <ResponsiveContainer width="100%" height={220}>
+      <div className="overflow-x-auto">
+      <ResponsiveContainer width="100%" minWidth={560} height={220}>
         <BarChart data={data} margin={{ top: 20, right: 8, left: -20, bottom: 0 }}>
           <XAxis
             dataKey="name"
@@ -43,6 +44,7 @@ export default function IgiChart({ regions }: { regions: RegionQuality[] }) {
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 }

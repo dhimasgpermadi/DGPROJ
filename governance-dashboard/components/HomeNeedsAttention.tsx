@@ -65,7 +65,11 @@ export default function HomeNeedsAttention({
           See all alerts →
         </Link>
       </div>
-      <div className="grid gap-4" style={{ gridTemplateColumns: `repeat(${items.length}, 1fr)` }}>
+      <div
+        className={`grid gap-4 grid-cols-1 sm:grid-cols-2 ${
+          items.length >= 3 ? "lg:grid-cols-3" : items.length === 2 ? "lg:grid-cols-2" : "lg:grid-cols-1"
+        }`}
+      >
         {items.map((it, i) => (
           <div key={i} className="flex items-start gap-2.5">
             <div

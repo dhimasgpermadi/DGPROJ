@@ -15,7 +15,7 @@ export const METRIC_LABEL: Record<IgiMetricKey, string> = {
 };
 
 // Priority Matrix — SCORING_METHOD.md §12 (keyed by weakest metric).
-const METRIC_PRIORITY: Record<IgiMetricKey, string> = {
+export const METRIC_PRIORITY: Record<IgiMetricKey, string> = {
   duplicationScore: "Critical",
   pkbuCompletenessScore: "High",
   activeCompletenessScore: "High",
@@ -56,6 +56,19 @@ function average(nums: number[]): number {
   return nums.reduce((a, b) => a + b, 0) / nums.length;
 }
 
+/** Per-metric national averages across all Kanwil, in declaration order (not ranked). */
+export function computeMetricStats(regions: RegionQuality[]): MetricStat[] {
+  return METRIC_KEYS.map((key) => {
+    const values = regions.map((r) => r[key]).filter((v): v is number => v !== null);
+    return {
+      key,
+      label: METRIC_LABEL[key],
+      avg: values.length ? average(values) : 0,
+      priority: METRIC_PRIORITY[key],
+    };
+  });
+}
+
 /** Builds the Executive Summary entirely from the current dataset — no hardcoded figures. */
 export function buildIgiExecutiveSummary(regions: RegionQuality[]): IgiExecutiveSummary | null {
   const scored = regions.filter(
@@ -67,15 +80,7 @@ export function buildIgiExecutiveSummary(regions: RegionQuality[]): IgiExecutive
   const best = scored.reduce((a, b) => (b.igiScore > a.igiScore ? b : a));
   const worst = scored.reduce((a, b) => (b.igiScore < a.igiScore ? b : a));
 
-  const metricStats: MetricStat[] = METRIC_KEYS.map((key) => {
-    const values = regions.map((r) => r[key]).filter((v): v is number => v !== null);
-    return {
-      key,
-      label: METRIC_LABEL[key],
-      avg: values.length ? average(values) : 0,
-      priority: METRIC_PRIORITY[key],
-    };
-  });
+  const metricStats = computeMetricStats(regions);
 
   const strongest = metricStats.reduce((a, b) => (b.avg > a.avg ? b : a));
   const weakest = metricStats.reduce((a, b) => (b.avg < a.avg ? b : a));

@@ -5,10 +5,13 @@ import { RefreshCw } from "lucide-react";
 import { DataRequest, DataRequestsResponse, RequestStatus } from "@/lib/types";
 import { useSearch } from "@/lib/search-context";
 import { isOverdue, slaStatus } from "@/lib/sla";
+import { computeTopSenders } from "@/lib/sender-insights";
 import KpiCard from "./KpiCard";
 import TrendChart from "./TrendChart";
 import CategoryChart from "./CategoryChart";
 import PicWorkloadChart from "./PicWorkloadChart";
+import RequestTopicsChart from "./RequestTopicsChart";
+import TopSendersCard from "./TopSendersCard";
 import RequestsTable, { SortKey, SortState } from "./RequestsTable";
 import RequestDetailPanel from "./RequestDetailPanel";
 import Pagination from "./Pagination";
@@ -143,6 +146,8 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
     return counts;
   }, [data.requests]);
 
+  const topSenders = useMemo(() => computeTopSenders(data.requests, 5), [data.requests]);
+
   async function refresh() {
     setRefreshing(true);
     try {
@@ -157,7 +162,7 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center flex-wrap gap-2 justify-between mb-5">
         <div>
           <h1 className="font-display text-[19px] font-medium">Data requests</h1>
           <p className="text-[12.5px] text-ink-500 mt-0.5">
@@ -168,14 +173,14 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
         <button
           onClick={refresh}
           disabled={refreshing}
-          className="flex items-center gap-1.5 text-[12.5px] border border-line rounded px-3 py-1.5 hover:bg-surface-1 disabled:opacity-50"
+          className="shrink-0 flex items-center gap-1.5 text-[12.5px] border border-line rounded px-3 py-1.5 hover:bg-surface-1 disabled:opacity-50"
         >
           <RefreshCw size={13} strokeWidth={1.75} className={refreshing ? "animate-spin" : ""} />
           Refresh
         </button>
       </div>
 
-      <div className="grid grid-cols-6 gap-3 mb-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
         <KpiCard label="Total requests" value={data.requests.length} tone="neutral" />
         <KpiCard label="In progress" value={kpis.in_progress} tone="amber" />
         <KpiCard label="On hold" value={kpis.on_hold} tone="brick" />
@@ -190,13 +195,18 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
         />
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mb-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
         <TrendChart requests={data.requests} />
         <CategoryChart requests={data.requests} />
         <PicWorkloadChart requests={data.requests} />
       </div>
 
-      <div className="flex items-center gap-2.5 mb-3">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 mb-5 items-stretch">
+        <RequestTopicsChart requests={data.requests} />
+        <TopSendersCard senders={topSenders} syncedAt={data.syncedAt} />
+      </div>
+
+      <div className="flex items-center flex-wrap gap-2.5 mb-3">
         <select
           value={statusFilter}
           onChange={(e) => updateStatusFilter(e.target.value as RequestStatus | "all")}

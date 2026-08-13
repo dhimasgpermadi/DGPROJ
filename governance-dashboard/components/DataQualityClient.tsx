@@ -250,7 +250,7 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center flex-wrap gap-2 justify-between mb-5">
         <div>
           <h1 className="font-display text-[19px] font-medium">Data quality</h1>
           <p className="text-[12.5px] text-ink-500 mt-0.5">
@@ -262,7 +262,7 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
         <button
           onClick={refresh}
           disabled={refreshing}
-          className="flex items-center gap-1.5 text-[12.5px] border border-line rounded px-3 py-1.5 hover:bg-surface-1 disabled:opacity-50"
+          className="shrink-0 flex items-center gap-1.5 text-[12.5px] border border-line rounded px-3 py-1.5 hover:bg-surface-1 disabled:opacity-50"
         >
           <RefreshCw size={13} strokeWidth={1.75} className={refreshing ? "animate-spin" : ""} />
           Refresh
@@ -271,7 +271,7 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
 
       <ExecutiveSummary summary={executiveSummary} />
 
-      <div className="grid grid-cols-4 gap-3 mb-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <KpiCard label="National avg. IGI score" value={fmtScore(avgIgi)} tone="neutral" />
         <KpiCard label="Regions below threshold (5.0)" value={belowThreshold} tone="brick" />
         <KpiCard
@@ -295,7 +295,7 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
         <IgiTable regions={data.igi} />
       </div>
 
-      <div className="grid grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div>
           <p className="text-[13px] font-medium text-ink-700 mb-2">TK Baru — NIK validity</p>
           <NikTable rows={data.tkBaru} total={data.tkBaruTotal} />

@@ -102,7 +102,7 @@ export default function HomeClient({
     <div>
       <HomeGreeting firstName={CURRENT_USER.firstName} />
 
-      <div className="grid grid-cols-6 gap-3 mb-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
         <HomeStatCard
           icon={FileText}
           iconBg="#E3F0EF"
@@ -166,14 +166,14 @@ export default function HomeClient({
       />
 
       {igiSummary && (
-        <div className="grid grid-cols-3 gap-3 mb-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
           <HomeIgiOverview avgIgi={igiSummary.avgIgi} delta={avgIgiDelta} />
           <HomeTopBottom best={igiSummary.best} worst={igiSummary.worst} />
           <HomeMetricHighlights strongest={igiSummary.strongest} weakest={igiSummary.weakest} />
         </div>
       )}
 
-      <div className="grid grid-cols-[1fr_1.3fr] gap-3 mb-5">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-3 mb-5">
         <HomeQuickActions />
         {dailyBrief && <HomeDailyBrief firstName={CURRENT_USER.firstName} paragraphs={dailyBrief} />}
       </div>
