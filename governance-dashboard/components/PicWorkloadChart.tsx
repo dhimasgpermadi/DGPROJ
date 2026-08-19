@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LabelList } from "recharts";
 import { DataRequest } from "@/lib/types";
 import { isOverdue } from "@/lib/sla";
+import { useLanguage } from "@/lib/language-context";
 
 const MAX_BARS = 8;
 
@@ -43,6 +44,9 @@ function TotalLabel({ x, y, width, height, index = 0, data }: TotalLabelProps & 
 }
 
 export default function PicWorkloadChart({ requests }: { requests: DataRequest[] }) {
+  const { t } = useLanguage();
+  const d = t.dataRequestsPage;
+
   const data = useMemo<PicWorkload[]>(() => {
     const map = new Map<string, PicWorkload>();
     for (const r of requests) {
@@ -64,21 +68,21 @@ export default function PicWorkloadChart({ requests }: { requests: DataRequest[]
   return (
     <div className="bg-surface-1 border border-line rounded-lg p-4">
       <div className="flex items-center justify-between mb-3 flex-wrap gap-x-3 gap-y-1">
-        <p className="text-[13px] font-medium text-ink-700">Open workload by PIC</p>
+        <p className="text-[13px] font-medium text-ink-700">{d.chartOpenWorkload}</p>
         <div className="flex items-center gap-3 text-[10.5px] text-ink-500">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-sm bg-amber-500 inline-block" />
-            In progress
+            {d.legendInProgress}
           </span>
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-sm bg-brick-500 inline-block" />
-            On hold
+            {d.legendOnHold}
           </span>
-          <span className="flex items-center gap-1 text-brick-600">⚠ Overdue</span>
+          <span className="flex items-center gap-1 text-brick-600">⚠ {d.legendOverdue}</span>
         </div>
       </div>
       {data.length === 0 ? (
-        <p className="text-[12.5px] text-ink-500 py-14 text-center">No open requests assigned.</p>
+        <p className="text-[12.5px] text-ink-500 py-14 text-center">{d.noOpenRequests}</p>
       ) : (
         <ResponsiveContainer width="100%" height={Math.max(170, data.length * 32 + 10)}>
           <BarChart data={data} layout="vertical" margin={{ top: 4, right: 48, left: 0, bottom: 0 }}>
@@ -101,12 +105,14 @@ export default function PicWorkloadChart({ requests }: { requests: DataRequest[]
               contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #E1E4E1" }}
               cursor={{ fill: "#F6F7F6" }}
               formatter={(value: number, name) =>
-                [value, name === "inProgress" ? "In progress" : "On hold"] as [number, string]
+                [value, name === "inProgress" ? d.legendInProgress : d.legendOnHold] as [number, string]
               }
               labelFormatter={(label: unknown, payload: unknown) => {
                 const first = Array.isArray(payload) ? (payload[0] as { payload?: PicWorkload }) : undefined;
-                const d = first?.payload;
-                return d ? `${label} — ${d.total} open${d.overdue ? `, ${d.overdue} overdue` : ""}` : String(label);
+                const item = first?.payload;
+                return item
+                  ? `${label} — ${item.total} ${d.tooltipOpen}${item.overdue ? `, ${item.overdue} ${d.tooltipOverdue}` : ""}`
+                  : String(label);
               }}
             />
             <Bar dataKey="inProgress" stackId="workload" fill="#B8863C" radius={[4, 0, 0, 4]} />

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { DataRequest, DataRequestsResponse, RequestStatus } from "@/lib/types";
 import { useSearch } from "@/lib/search-context";
+import { useLanguage } from "@/lib/language-context";
 import { isOverdue, slaStatus } from "@/lib/sla";
 import { computeTopSenders } from "@/lib/sender-insights";
 import KpiCard from "./KpiCard";
@@ -15,7 +17,6 @@ import TopSendersCard from "./TopSendersCard";
 import RequestsTable, { SortKey, SortState } from "./RequestsTable";
 import RequestDetailPanel from "./RequestDetailPanel";
 import Pagination from "./Pagination";
-import { STATUS_STYLE } from "./StatusBadge";
 
 type SortValue = string | number | null;
 
@@ -36,7 +37,7 @@ function sortAccessor(r: DataRequest, key: SortKey): SortValue {
     case "sla":
       return slaStatus(r).daysRemaining;
     case "status":
-      return STATUS_STYLE[r.status].label;
+      return r.status;
   }
 }
 
@@ -50,20 +51,26 @@ function compareValues(a: SortValue, b: SortValue): number {
 
 const PAGE_SIZE = 10;
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, language: "en" | "id"): string {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (language === "id") {
+    if (mins < 1) return "baru saja";
+    if (mins < 60) return `${mins} menit lalu`;
+    return `${Math.round(mins / 60)} jam lalu`;
+  }
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins} min ago`;
-  const hrs = Math.round(mins / 60);
-  return `${hrs}h ago`;
+  return `${Math.round(mins / 60)}h ago`;
 }
 
 export default function DashboardClient({ initial }: { initial: DataRequestsResponse }) {
   const [data, setData] = useState(initial);
   const { search } = useSearch();
+  const { t, language } = useLanguage();
   const [statusFilter, setStatusFilter] = useState<RequestStatus | "all">("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  const [overdueOnly, setOverdueOnly] = useState(false);
+  const searchParams = useSearchParams();
+  const [overdueOnly, setOverdueOnly] = useState(searchParams.get("filter") === "overdue");
   const [sort, setSort] = useState<SortState | null>(null);
   const [selected, setSelected] = useState<DataRequest | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -160,14 +167,17 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
     }
   }
 
+  const dr = t.dataRequestsPage;
+
   return (
     <div>
       <div className="flex items-center flex-wrap gap-2 justify-between mb-5">
         <div>
-          <h1 className="font-display text-[19px] font-medium">Data requests</h1>
+          <h1 className="font-display text-[19px] font-medium">{dr.title}</h1>
           <p className="text-[12.5px] text-ink-500 mt-0.5">
-            {data.source === "sheets" ? "Live from Google Sheets" : "Sample data — connect Google Sheets to go live"}
-            {" · "}Synced {timeAgo(data.syncedAt)}
+            {data.source === "sheets" ? t.dashboard.liveFromSheets : t.dashboard.sampleData}
+            {" · "}
+            {t.dashboard.synced} {timeAgo(data.syncedAt, language)}
           </p>
         </div>
         <button
@@ -176,18 +186,18 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
           className="shrink-0 flex items-center gap-1.5 text-[12.5px] border border-line rounded px-3 py-1.5 hover:bg-surface-1 disabled:opacity-50"
         >
           <RefreshCw size={13} strokeWidth={1.75} className={refreshing ? "animate-spin" : ""} />
-          Refresh
+          {t.common.refresh}
         </button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
-        <KpiCard label="Total requests" value={data.requests.length} tone="neutral" />
-        <KpiCard label="In progress" value={kpis.in_progress} tone="amber" />
-        <KpiCard label="On hold" value={kpis.on_hold} tone="brick" />
-        <KpiCard label="Disposed" value={kpis.disposed} tone="teal" />
-        <KpiCard label="Done" value={kpis.done} tone="green" />
+        <KpiCard label={dr.kpiTotal} value={data.requests.length} tone="neutral" />
+        <KpiCard label={dr.kpiInProgress} value={kpis.in_progress} tone="amber" />
+        <KpiCard label={dr.kpiOnHold} value={kpis.on_hold} tone="brick" />
+        <KpiCard label={dr.kpiDisposed} value={kpis.disposed} tone="teal" />
+        <KpiCard label={dr.kpiDone} value={kpis.done} tone="green" />
         <KpiCard
-          label="Overdue"
+          label={dr.kpiOverdue}
           value={kpis.overdue}
           tone="brick"
           onClick={toggleOverdueOnly}
@@ -212,19 +222,19 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
           onChange={(e) => updateStatusFilter(e.target.value as RequestStatus | "all")}
           className="text-[13px] px-2.5 py-1.5 rounded border border-line bg-surface-1"
         >
-          <option value="all">All status</option>
-          <option value="received">Received</option>
-          <option value="disposed">Disposed</option>
-          <option value="in_progress">In progress</option>
-          <option value="on_hold">On hold</option>
-          <option value="done">Done</option>
+          <option value="all">{dr.allStatus}</option>
+          <option value="received">{dr.received}</option>
+          <option value="disposed">{dr.disposed}</option>
+          <option value="in_progress">{dr.inProgress}</option>
+          <option value="on_hold">{dr.onHold}</option>
+          <option value="done">{dr.done}</option>
         </select>
         <select
           value={categoryFilter}
           onChange={(e) => updateCategoryFilter(e.target.value)}
           className="text-[13px] px-2.5 py-1.5 rounded border border-line bg-surface-1"
         >
-          <option value="all">All categories</option>
+          <option value="all">{dr.allCategories}</option>
           {categories.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -232,8 +242,8 @@ export default function DashboardClient({ initial }: { initial: DataRequestsResp
           ))}
         </select>
         <span className="ml-auto text-[12.5px] text-ink-500">
-          Showing {paginated.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}
-          –{(currentPage - 1) * PAGE_SIZE + paginated.length} of {sorted.length}
+          {dr.showing} {paginated.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0}
+          –{(currentPage - 1) * PAGE_SIZE + paginated.length} {dr.ofWord} {sorted.length}
         </span>
       </div>
 

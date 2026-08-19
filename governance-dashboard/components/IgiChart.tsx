@@ -2,6 +2,7 @@
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } from "recharts";
 import { RegionQuality } from "@/lib/types";
+import { useLanguage } from "@/lib/language-context";
 
 function scoreColor(score: number | null): string {
   if (score === null) return "#6B7480";
@@ -11,13 +12,14 @@ function scoreColor(score: number | null): string {
 }
 
 export default function IgiChart({ regions }: { regions: RegionQuality[] }) {
+  const { t } = useLanguage();
   const data = [...regions]
     .sort((a, b) => (b.igiScore ?? -Infinity) - (a.igiScore ?? -Infinity))
     .map((r) => ({ name: r.name, score: r.igiScore }));
 
   return (
     <div className="bg-surface-1 border border-line rounded-lg p-4">
-      <p className="text-[13px] font-medium text-ink-700 mb-3">IGI score by region</p>
+      <p className="text-[13px] font-medium text-ink-700 mb-3">{t.dataQualityPage.chartIgiByRegion}</p>
       <div className="overflow-x-auto">
       <ResponsiveContainer width="100%" minWidth={560} height={220}>
         <BarChart data={data} margin={{ top: 20, right: 8, left: -20, bottom: 0 }}>

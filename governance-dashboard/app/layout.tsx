@@ -6,6 +6,7 @@ import TopBar from "@/components/TopBar";
 import Footer from "@/components/Footer";
 import { SearchProvider } from "@/lib/search-context";
 import { SidebarProvider } from "@/lib/sidebar-context";
+import { LanguageProvider } from "@/lib/language-context";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
@@ -40,20 +41,22 @@ export default function RootLayout({
       <body
         className={`${display.variable} ${sans.variable} ${mono.variable} font-sans bg-surface-0 text-ink-900`}
       >
-        <SearchProvider>
-          <SidebarProvider>
-            <div className="flex min-h-screen">
-              <Sidebar />
-              <div className="flex-1 flex flex-col min-w-0">
-                <TopBar />
-                <main className="flex-1 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6 max-w-[1400px] w-full mx-auto">
-                  {children}
-                </main>
-                <Footer />
+        <LanguageProvider>
+          <SearchProvider>
+            <SidebarProvider>
+              <div className="flex min-h-screen">
+                <Sidebar />
+                <div className="flex-1 flex flex-col min-w-0">
+                  <TopBar />
+                  <main className="flex-1 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 lg:py-6 max-w-[1400px] w-full mx-auto">
+                    {children}
+                  </main>
+                  <Footer />
+                </div>
               </div>
-            </div>
-          </SidebarProvider>
-        </SearchProvider>
+            </SidebarProvider>
+          </SearchProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Users,
   BarChart3,
@@ -25,6 +27,8 @@ import {
   LucideIcon,
 } from "lucide-react";
 import { SenderStat } from "@/lib/sender-insights";
+import { useLanguage } from "@/lib/language-context";
+import { formatFullMonthYear } from "@/lib/i18n";
 
 const TOPIC_ICON: Record<string, LucideIcon> = {
   "Kepesertaan": Users,
@@ -55,16 +59,12 @@ const RANK_BADGE: Record<number, string> = {
   2: "bg-[#C98D5A] text-white",
 };
 
-const MONTHS_ID = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember",
-];
-
 export default function TopSendersCard({ senders, syncedAt }: { senders: SenderStat[]; syncedAt: string }) {
+  const { t, language } = useLanguage();
+  const d = t.dataRequestsPage;
   if (senders.length === 0) return null;
   const maxCount = senders[0].count;
-  const synced = new Date(syncedAt);
-  const periodLabel = `${MONTHS_ID[synced.getMonth()]} ${synced.getFullYear()}`;
+  const periodLabel = formatFullMonthYear(new Date(syncedAt), language);
 
   return (
     <div className="bg-surface-1 border border-line rounded-lg overflow-hidden flex flex-col h-full">
@@ -72,15 +72,13 @@ export default function TopSendersCard({ senders, syncedAt }: { senders: SenderS
         <div className="flex items-start gap-2.5 min-w-0">
           <Users size={16} strokeWidth={1.75} className="text-teal-700 mt-0.5 shrink-0" />
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-ink-900">Top senders (by request volume)</p>
-            <p className="text-[11.5px] text-ink-500 mt-0.5">
-              {senders.length} unit pengirim dengan permintaan terbanyak
-            </p>
+            <p className="text-[13px] font-semibold text-ink-900">{d.topSendersTitle}</p>
+            <p className="text-[11.5px] text-ink-500 mt-0.5">{d.topSendersSubtitle(senders.length)}</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 border border-line rounded-lg px-2.5 py-1 text-[11.5px] text-ink-700 shrink-0">
           <BarChart3 size={12} strokeWidth={1.75} />
-          Top {senders.length}
+          {d.topSendersBadge} {senders.length}
         </div>
       </div>
 
@@ -139,15 +137,15 @@ export default function TopSendersCard({ senders, syncedAt }: { senders: SenderS
                 )}
 
                 <div className="flex items-center gap-2.5 shrink-0 text-[11px] tabular">
-                  <span className="flex items-center gap-1 text-[#3F6B4C]" title="Done">
+                  <span className="flex items-center gap-1 text-[#3F6B4C]" title={d.statusDone}>
                     <CheckCircle2 size={12} strokeWidth={1.75} />
                     {s.done}
                   </span>
-                  <span className="flex items-center gap-1 text-amber-600" title="In progress">
+                  <span className="flex items-center gap-1 text-amber-600" title={d.statusInProgress}>
                     <Clock size={12} strokeWidth={1.75} />
                     {s.inProgress}
                   </span>
-                  <span className="flex items-center gap-1 text-brick-600" title="Disposed">
+                  <span className="flex items-center gap-1 text-brick-600" title={d.statusDisposed}>
                     <Trash2 size={12} strokeWidth={1.75} />
                     {s.disposed}
                   </span>
@@ -161,7 +159,7 @@ export default function TopSendersCard({ senders, syncedAt }: { senders: SenderS
       <div className="flex items-center justify-between bg-teal-100/40 border-t border-line px-4 py-2 gap-2">
         <div className="flex items-center gap-1.5 text-[11px] text-ink-700 min-w-0">
           <Info size={12} strokeWidth={1.75} className="text-teal-700 shrink-0" />
-          <span className="truncate">Data berdasarkan volume permintaan yang masuk pada periode berjalan.</span>
+          <span className="truncate">{d.dataBerdasarkan}</span>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] text-ink-500 shrink-0">
           <Calendar size={12} strokeWidth={1.75} />

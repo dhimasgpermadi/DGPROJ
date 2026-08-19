@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { DataRequest } from "@/lib/types";
 import { categoryColor } from "@/lib/category-colors";
+import { useLanguage } from "@/lib/language-context";
 import StatusBadge from "./StatusBadge";
 
 function Field({ label, value }: { label: string; value: string | null | undefined }) {
@@ -21,8 +22,10 @@ export default function RequestDetailPanel({
   request: DataRequest | null;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   if (!request) return null;
   const r = request;
+  const d = t.dataRequestsPage;
 
   return (
     <>
@@ -38,7 +41,7 @@ export default function RequestDetailPanel({
             <button
               onClick={onClose}
               className="text-ink-500 hover:text-ink-900 -mt-1 -mr-1 p-1"
-              aria-label="Close details"
+              aria-label={d.detailCloseDetails}
             >
               <X size={18} strokeWidth={1.75} />
             </button>
@@ -49,45 +52,43 @@ export default function RequestDetailPanel({
           <div className="h-px bg-line my-4" />
 
           <p className="text-[12px] font-medium text-ink-500 uppercase tracking-wide mb-2.5">
-            Memo details
+            {d.detailMemoDetails}
           </p>
           <div className="grid grid-cols-2 gap-3 mb-5">
-            <Field label="Sender" value={r.sender} />
-            <Field label="Request date" value={r.requestDate} />
-            <Field label="Category" value={r.category} />
-            <Field label="Type" value={r.type} />
-            <Field label="Difficulty" value={r.difficulty} />
-            <Field label="Frequency" value={r.frequency} />
+            <Field label={d.detailSender} value={r.sender} />
+            <Field label={d.detailRequestDate} value={r.requestDate} />
+            <Field label={d.detailCategory} value={r.category} />
+            <Field label={d.detailType} value={r.type} />
+            <Field label={d.detailDifficulty} value={r.difficulty} />
+            <Field label={d.detailFrequency} value={r.frequency} />
+          </div>
+
+          <p className="text-[12px] font-medium text-ink-500 uppercase tracking-wide mb-2.5">{d.detailSla}</p>
+          <div className="grid grid-cols-2 gap-3 mb-5">
+            <Field label={d.detailSlaDays} value={r.slaDays != null ? String(r.slaDays) : null} />
+            <Field label={d.detailMemoDeadline} value={r.memoDeadline} />
+            <Field label={d.detailDaysToClose} value={r.daysToClose != null ? String(r.daysToClose) : null} />
           </div>
 
           <p className="text-[12px] font-medium text-ink-500 uppercase tracking-wide mb-2.5">
-            SLA
+            {d.detailDispositionAssignment}
           </p>
           <div className="grid grid-cols-2 gap-3 mb-5">
-            <Field label="SLA (days)" value={r.slaDays != null ? String(r.slaDays) : null} />
-            <Field label="Memo deadline" value={r.memoDeadline} />
-            <Field label="Days to close" value={r.daysToClose != null ? String(r.daysToClose) : null} />
-          </div>
-
-          <p className="text-[12px] font-medium text-ink-500 uppercase tracking-wide mb-2.5">
-            Disposition &amp; assignment
-          </p>
-          <div className="grid grid-cols-2 gap-3 mb-5">
-            <Field label="Disposition date" value={r.dispositionDate} />
-            <Field label="Routed to" value={r.dispositionTarget} />
-            <Field label="PIC liaison" value={r.picLiaison} />
-            <Field label="PIC teknis" value={r.picTeknis.join(", ") || null} />
+            <Field label={d.detailDispositionDate} value={r.dispositionDate} />
+            <Field label={d.detailRoutedTo} value={r.dispositionTarget} />
+            <Field label={d.detailPicLiaison} value={r.picLiaison} />
+            <Field label={d.detailPicTeknis} value={r.picTeknis.join(", ") || null} />
           </div>
 
           {(r.tempTableName || r.tempTableCreatedAt) && (
             <>
               <p className="text-[12px] font-medium text-ink-500 uppercase tracking-wide mb-2.5">
-                Temp table
+                {d.detailTempTable}
               </p>
               <div className="grid grid-cols-2 gap-3 mb-5">
-                <Field label="Table name" value={r.tempTableName} />
-                <Field label="Created" value={r.tempTableCreatedAt} />
-                <Field label="Scheduled delete" value={r.tempTableDeleteAt} />
+                <Field label={d.detailTableName} value={r.tempTableName} />
+                <Field label={d.detailCreated} value={r.tempTableCreatedAt} />
+                <Field label={d.detailScheduledDelete} value={r.tempTableDeleteAt} />
               </div>
             </>
           )}
@@ -95,7 +96,7 @@ export default function RequestDetailPanel({
           {r.progressNote && (
             <>
               <p className="text-[12px] font-medium text-ink-500 uppercase tracking-wide mb-2.5">
-                Progress note
+                {d.detailProgressNote}
               </p>
               <p className="text-[13px] mb-5">{r.progressNote}</p>
             </>
@@ -103,7 +104,7 @@ export default function RequestDetailPanel({
 
           {r.flagging && (
             <div className="bg-brick-100 text-brick-600 text-[12.5px] rounded px-3 py-2">
-              Flagged: {r.flagging}
+              {d.detailFlagged}: {r.flagging}
             </div>
           )}
         </div>

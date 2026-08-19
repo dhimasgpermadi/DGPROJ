@@ -48,10 +48,11 @@ function parseDate(v: unknown): string | null {
   const s = cleanStr(v);
   if (s === null) return null;
 
-  // Google Sheets API can return date-formatted cells as strings like "1/5/2026"
+  // Google Sheets API can return date-formatted cells as strings like "5/1/2026"
+  // for 5 January 2026 — the sheet's locale is D/M/YYYY, not US M/D/YYYY.
   const slashMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (slashMatch) {
-    const [, m, d, y] = slashMatch;
+    const [, d, m, y] = slashMatch;
     return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
   }
 

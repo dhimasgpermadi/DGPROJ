@@ -4,16 +4,22 @@ import { useMemo, useState } from "react";
 import { RefreshCw, ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import { DataQualityResponse, NikValidity, RegionQuality } from "@/lib/types";
 import { buildIgiExecutiveSummary } from "@/lib/igi-summary";
+import { useLanguage } from "@/lib/language-context";
+import { Dictionary } from "@/lib/i18n";
 import KpiCard from "./KpiCard";
 import IgiChart from "./IgiChart";
 import ExecutiveSummary from "./ExecutiveSummary";
 
-function timeAgo(iso: string): string {
+function timeAgo(iso: string, language: "en" | "id"): string {
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (language === "id") {
+    if (mins < 1) return "baru saja";
+    if (mins < 60) return `${mins} menit lalu`;
+    return `${Math.round(mins / 60)} jam lalu`;
+  }
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins} min ago`;
-  const hrs = Math.round(mins / 60);
-  return `${hrs}h ago`;
+  return `${Math.round(mins / 60)}h ago`;
 }
 
 function fmtNum(n: number | null): string {
@@ -105,8 +111,9 @@ function igiAccessor(r: RegionQuality, key: IgiSortKey): string | number | null 
   return r[key];
 }
 
-function IgiTable({ regions }: { regions: RegionQuality[] }) {
+function IgiTable({ regions, t }: { regions: RegionQuality[]; t: Dictionary }) {
   const [sort, setSort] = useState<SortState<IgiSortKey>>({ key: "igiScore", dir: "desc" });
+  const q = t.dataQualityPage;
 
   function toggleSort(key: IgiSortKey) {
     setSort((prev) => (prev.key === key ? { key, dir: prev.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" }));
@@ -126,14 +133,14 @@ function IgiTable({ regions }: { regions: RegionQuality[] }) {
       <table className="w-full text-[13px] border-collapse whitespace-nowrap">
         <thead>
           <tr className="border-b border-line text-left text-ink-500">
-            {th("Kode", "code", "pl-4 pr-2")}
-            {th("Region", "name", "px-2")}
-            {th("Nilai IGI", "igiScore", "px-2 text-right", "right")}
-            {th("Duplikasi", "duplicationScore", "px-2 text-right", "right")}
-            {th("Kelengkapan PKBU", "pkbuCompletenessScore", "px-2 text-right", "right")}
-            {th("Kelengkapan TK Aktif", "activeCompletenessScore", "px-2 text-right", "right")}
-            {th("Kelengkapan TK Non Aktif", "inactiveCompletenessScore", "px-2 text-right", "right")}
-            {th("Total nilai", "totalScore", "pl-2 pr-4 text-right", "right")}
+            {th(q.colKode, "code", "pl-4 pr-2")}
+            {th(q.colRegion, "name", "px-2")}
+            {th(q.colNilaiIgi, "igiScore", "px-2 text-right", "right")}
+            {th(q.colDuplikasi, "duplicationScore", "px-2 text-right", "right")}
+            {th(q.colKelengkapanPkbu, "pkbuCompletenessScore", "px-2 text-right", "right")}
+            {th(q.colKelengkapanTkAktif, "activeCompletenessScore", "px-2 text-right", "right")}
+            {th(q.colKelengkapanTkNonAktif, "inactiveCompletenessScore", "px-2 text-right", "right")}
+            {th(q.colTotalNilai, "totalScore", "pl-2 pr-4 text-right", "right")}
           </tr>
         </thead>
         <tbody>
@@ -163,8 +170,9 @@ function nikAccessor(r: NikValidity, key: NikSortKey): string | number | null {
   return r[key];
 }
 
-function NikTable({ rows, total }: { rows: NikValidity[]; total: NikValidity | null }) {
+function NikTable({ rows, total, t }: { rows: NikValidity[]; total: NikValidity | null; t: Dictionary }) {
   const [sort, setSort] = useState<SortState<NikSortKey>>({ key: "invalidPct", dir: "desc" });
+  const q = t.dataQualityPage;
 
   function toggleSort(key: NikSortKey) {
     setSort((prev) => (prev.key === key ? { key, dir: prev.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" }));
@@ -184,23 +192,23 @@ function NikTable({ rows, total }: { rows: NikValidity[]; total: NikValidity | n
       <table className="w-full text-[13px] border-collapse whitespace-nowrap">
         <thead>
           <tr className="border-b border-line text-left text-ink-500">
-            {th("Kode", "code", "pl-4 pr-2")}
-            {th("Region", "name", "px-2")}
-            {th("Total TK", "totalWorkers", "px-2 text-right", "right")}
-            {th("NIK belum padan", "invalidPct", "px-2 text-right", "right")}
-            {th("vs. bulan lalu", "deltaVsLastMonth", "pl-2 pr-4 text-right", "right")}
+            {th(q.colKode, "code", "pl-4 pr-2")}
+            {th(q.colRegion, "name", "px-2")}
+            {th(q.colTotalTk, "totalWorkers", "px-2 text-right", "right")}
+            {th(q.colNikBelumPadan, "invalidPct", "px-2 text-right", "right")}
+            {th(q.colVsBulanLalu, "deltaVsLastMonth", "pl-2 pr-4 text-right", "right")}
           </tr>
         </thead>
         <tbody>
           {sorted.map((r) => {
-            const d = fmtDelta(r.deltaVsLastMonth);
+            const delta = fmtDelta(r.deltaVsLastMonth);
             return (
               <tr key={r.code} className="border-b border-line last:border-0 hover:bg-surface-0">
                 <td className="py-2.5 pl-4 pr-2 tabular text-ink-500">{r.code}</td>
                 <td className="py-2.5 px-2">{r.name}</td>
                 <td className="py-2.5 px-2 tabular text-right text-ink-500">{fmtNum(r.totalWorkers)}</td>
                 <td className="py-2.5 px-2 tabular text-right font-medium">{fmtPct(r.invalidPct)}</td>
-                <td className={`py-2.5 pl-2 pr-4 tabular text-right ${d.className}`}>{d.text}</td>
+                <td className={`py-2.5 pl-2 pr-4 tabular text-right ${delta.className}`}>{delta.text}</td>
               </tr>
             );
           })}
@@ -223,6 +231,8 @@ function NikTable({ rows, total }: { rows: NikValidity[]; total: NikValidity | n
 export default function DataQualityClient({ initial }: { initial: DataQualityResponse }) {
   const [data, setData] = useState(initial);
   const [refreshing, setRefreshing] = useState(false);
+  const { t, language } = useLanguage();
+  const q = t.dataQualityPage;
 
   const avgIgi = useMemo(() => {
     const scores = data.igi.map((r) => r.igiScore).filter((s): s is number => s !== null);
@@ -252,11 +262,12 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
     <div>
       <div className="flex items-center flex-wrap gap-2 justify-between mb-5">
         <div>
-          <h1 className="font-display text-[19px] font-medium">Data quality</h1>
+          <h1 className="font-display text-[19px] font-medium">{q.title}</h1>
           <p className="text-[12.5px] text-ink-500 mt-0.5">
-            {data.source === "sheets" ? "Live from Google Sheets" : "Sample data — connect Google Sheets to go live"}
-            {" · "}Synced {timeAgo(data.syncedAt)}
-            {data.processedDate && ` · As of ${data.processedDate}`}
+            {data.source === "sheets" ? t.dashboard.liveFromSheets : t.dashboard.sampleData}
+            {" · "}
+            {t.dashboard.synced} {timeAgo(data.syncedAt, language)}
+            {data.processedDate && ` · ${q.asOf} ${data.processedDate}`}
           </p>
         </div>
         <button
@@ -265,25 +276,17 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
           className="shrink-0 flex items-center gap-1.5 text-[12.5px] border border-line rounded px-3 py-1.5 hover:bg-surface-1 disabled:opacity-50"
         >
           <RefreshCw size={13} strokeWidth={1.75} className={refreshing ? "animate-spin" : ""} />
-          Refresh
+          {t.common.refresh}
         </button>
       </div>
 
       <ExecutiveSummary summary={executiveSummary} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <KpiCard label="National avg. IGI score" value={fmtScore(avgIgi)} tone="neutral" />
-        <KpiCard label="Regions below threshold (5.0)" value={belowThreshold} tone="brick" />
-        <KpiCard
-          label="TK Baru — NIK belum padan"
-          value={fmtPct(data.tkBaruTotal?.invalidPct ?? null)}
-          tone="amber"
-        />
-        <KpiCard
-          label="TK Aktif — NIK belum padan"
-          value={fmtPct(data.tkAktifTotal?.invalidPct ?? null)}
-          tone="teal"
-        />
+        <KpiCard label={q.kpiAvgIgi} value={fmtScore(avgIgi)} tone="neutral" />
+        <KpiCard label={q.kpiBelowThreshold} value={belowThreshold} tone="brick" />
+        <KpiCard label={q.kpiTkBaru} value={fmtPct(data.tkBaruTotal?.invalidPct ?? null)} tone="amber" />
+        <KpiCard label={q.kpiTkAktif} value={fmtPct(data.tkAktifTotal?.invalidPct ?? null)} tone="teal" />
       </div>
 
       <div className="mb-5">
@@ -291,18 +294,18 @@ export default function DataQualityClient({ initial }: { initial: DataQualityRes
       </div>
 
       <div className="mb-5">
-        <p className="text-[13px] font-medium text-ink-700 mb-2">IGI ranking by region</p>
-        <IgiTable regions={data.igi} />
+        <p className="text-[13px] font-medium text-ink-700 mb-2">{q.igiRankingTitle}</p>
+        <IgiTable regions={data.igi} t={t} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div>
-          <p className="text-[13px] font-medium text-ink-700 mb-2">TK Baru — NIK validity</p>
-          <NikTable rows={data.tkBaru} total={data.tkBaruTotal} />
+          <p className="text-[13px] font-medium text-ink-700 mb-2">{q.tkBaruTitle}</p>
+          <NikTable rows={data.tkBaru} total={data.tkBaruTotal} t={t} />
         </div>
         <div>
-          <p className="text-[13px] font-medium text-ink-700 mb-2">TK Aktif — NIK validity</p>
-          <NikTable rows={data.tkAktif} total={data.tkAktifTotal} />
+          <p className="text-[13px] font-medium text-ink-700 mb-2">{q.tkAktifTitle}</p>
+          <NikTable rows={data.tkAktif} total={data.tkAktifTotal} t={t} />
         </div>
       </div>
     </div>

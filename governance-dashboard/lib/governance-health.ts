@@ -2,34 +2,31 @@ export type DomainKey = "dataRequests" | "dataQuality" | "privacy" | "compliance
 
 export type HealthStatus = "healthy" | "attention" | "critical";
 
+export type StatKey = "completed" | "overdue" | "sla" | "avgIgi" | "belowThreshold" | "kanwilAssessed";
+
 export interface DomainMetric {
   key: DomainKey;
-  label: string;
   href: string;
   available: boolean;
   score: number | null; // normalized 0-100
+  previousScore: number | null; // yesterday's score, same normalization
   change: number | null; // points vs yesterday
-  stats: { label: string; value: string }[];
+  stats: { key: StatKey; value: string }[];
 }
 
-export interface AttentionItem {
-  id: string;
-  title: string;
-  description: string;
-  href: string;
-  muted?: boolean; // true for "not available yet" placeholder items
-}
+// Attention items carry raw data, not pre-formatted English text — the UI
+// composes the sentence in the active language at render time.
+export type AttentionItem =
+  | { id: "overdue"; kind: "overdue"; href: string; count: number; maxDays: number | null }
+  | { id: "dq-decline"; kind: "dqDecline"; href: string; count: number }
+  | { id: "policy-unavailable"; kind: "policyUnavailable"; href: string; muted: true };
 
-export interface TopIssue {
-  id: string;
-  title: string;
-  detail: string;
-  severity: "High" | "Medium" | "Low";
-}
+export type TopIssue =
+  | { id: string; kind: "metric"; severity: "High" | "Medium" | "Low"; metricLabel: string; avg: number }
+  | { id: string; kind: "overdue"; severity: "High" | "Medium" | "Low"; count: number };
 
 export interface TrendPoint {
-  month: string; // YYYY-MM
-  monthLabel: string; // "Aug 2026"
+  month: string; // YYYY-MM — display label derived at render time in the active language
   score: number | null;
   requestVolume: number;
 }
@@ -77,14 +74,6 @@ export const DOMAIN_ORDER: DomainKey[] = [
   "catalog",
 ];
 
-export const METHODOLOGY_NOTE =
-  "Governance Health is a weighted average of each connected domain's score (0–100). " +
-  "Weights (Data Requests 30%, Data Quality 30%, Privacy 15%, Compliance 15%, Catalog 10%) are " +
-  "provisional and not yet an official business methodology. Domains without a live data source " +
-  "(currently Privacy, Compliance, Catalog) are excluded from the score entirely — not counted as " +
-  "zero — until they're connected. Data Quality is normalized from the IGI score assuming a " +
-  "practical ceiling of 10 per Kanwil, since SCORING_METHOD.md does not yet define an official scale.";
-
 export function computeHealthScore(
   domains: Record<DomainKey, DomainMetric>
 ): { score: number | null; domainsIncluded: number } {
@@ -107,12 +96,6 @@ export function healthStatus(score: number | null): HealthStatus {
   if (score >= 60) return "attention";
   return "critical";
 }
-
-export const STATUS_LABEL: Record<HealthStatus, string> = {
-  healthy: "HEALTHY",
-  attention: "NEEDS ATTENTION",
-  critical: "CRITICAL",
-};
 
 export const STATUS_COLOR: Record<HealthStatus, string> = {
   healthy: "#3F6B4C",
