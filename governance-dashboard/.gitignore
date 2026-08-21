@@ -5,3 +5,4 @@ node_modules
 npm-debug.log*
 data/history-snapshot.json
 data/health-history.json
+tsconfig.tsbuildinfo
